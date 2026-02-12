@@ -22,6 +22,35 @@ namespace CodeAFuture.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("CodeAFuture.Models.Category", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Categories");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Electronics"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Books"
+                        });
+                });
+
             modelBuilder.Entity("CodeAFuture.Models.Item", b =>
                 {
                     b.Property<int>("ID")
@@ -29,6 +58,9 @@ namespace CodeAFuture.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<int?>("CategoryId")
+                        .HasColumnType("int");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -41,6 +73,8 @@ namespace CodeAFuture.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("ID");
+
+                    b.HasIndex("CategoryId");
 
                     b.ToTable("Items");
 
@@ -86,6 +120,15 @@ namespace CodeAFuture.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CodeAFuture.Models.Item", b =>
+                {
+                    b.HasOne("CodeAFuture.Models.Category", "Category")
+                        .WithMany("Items")
+                        .HasForeignKey("CategoryId");
+
+                    b.Navigation("Category");
+                });
+
             modelBuilder.Entity("CodeAFuture.Models.SerialNumber", b =>
                 {
                     b.HasOne("CodeAFuture.Models.Item", "item")
@@ -93,6 +136,11 @@ namespace CodeAFuture.Migrations
                         .HasForeignKey("CodeAFuture.Models.SerialNumber", "ItemId");
 
                     b.Navigation("item");
+                });
+
+            modelBuilder.Entity("CodeAFuture.Models.Category", b =>
+                {
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("CodeAFuture.Models.Item", b =>

@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using CodeAFuture.Data;
 using CodeAFuture.Models;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace CodeAFuture.Controllers
 {
@@ -16,17 +17,19 @@ namespace CodeAFuture.Controllers
 
         public async Task<IActionResult> Index()
         {
-            List<Item> items = await _context.Items.Include(serial => serial.SerialNumber).ToListAsync();
+            List<Item> items = await _context.Items.Include(serial => serial.SerialNumber)
+                                                   .Include(category => category.Category).ToListAsync();
             return View(items);
         }
 
         public IActionResult Create()
         {
+          ViewData["Categories"] = new SelectList(_context.Categories, "Id", "Name");
           return View(); 
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create([Bind("ID, Name, Price")] Item item)
+        public async Task<IActionResult> Create([Bind("ID, Name, Price, CategoryId")] Item item)
         {
           if (ModelState.IsValid)
           {
@@ -41,13 +44,14 @@ namespace CodeAFuture.Controllers
 
         public async Task<IActionResult> Edit(int id)
         {
+          ViewData["Categories"] = new SelectList(_context.Categories, "Id", "Name");
           var item = await _context.Items.FirstOrDefaultAsync(item => item.ID == id);
           if (item == null) return RedirectToAction("Index");
           else return View(item);
         }
 
         [HttpPost]
-        public async Task<IActionResult> Edit([Bind("ID, Name, Price")] Item item)
+        public async Task<IActionResult> Edit([Bind("ID, Name, Price, CategoryId")] Item item)
         {
           if (ModelState.IsValid)
           {
