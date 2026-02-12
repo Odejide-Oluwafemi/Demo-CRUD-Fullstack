@@ -16,7 +16,7 @@ namespace CodeAFuture.Controllers
 
         public async Task<IActionResult> Index()
         {
-            List<Item> items = await _context.Items.ToListAsync();
+            List<Item> items = await _context.Items.Include(serial => serial.SerialNumber).ToListAsync();
             return View(items);
         }
 
