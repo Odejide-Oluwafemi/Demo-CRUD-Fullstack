@@ -14,6 +14,7 @@
             <th>Price</th>
             <th>Serial Number</th>
             <th>Category</th>
+            <th>Clients</th>
         </tr>
     </thead>
 
@@ -25,6 +26,16 @@
                 <td>@item.Price.ToString("N2")</td>
                 <td>@item.SerialNumber?.Name</td>
                 <td>@item.Category?.Name</td>
+
+                <td>
+                    @if (item?.ItemClients != null)
+                    {
+                        foreach (var client in item.ItemClients)
+                        {
+                            @client.Client?.Name
+                        }
+                    }
+                </td>
 
                 <td>
                   <a asp-action="Edit" asp-route-id="@item.ID">Edit</a>

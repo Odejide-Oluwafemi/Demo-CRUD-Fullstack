@@ -51,6 +51,23 @@ namespace CodeAFuture.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CodeAFuture.Models.Client", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Clients");
+                });
+
             modelBuilder.Entity("CodeAFuture.Models.Item", b =>
                 {
                     b.Property<int>("ID")
@@ -86,6 +103,21 @@ namespace CodeAFuture.Migrations
                             Price = 100.98999999999999,
                             SerialNumberId = 10
                         });
+                });
+
+            modelBuilder.Entity("CodeAFuture.Models.ItemClient", b =>
+                {
+                    b.Property<int>("ItemId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ClientId")
+                        .HasColumnType("int");
+
+                    b.HasKey("ItemId", "ClientId");
+
+                    b.HasIndex("ClientId");
+
+                    b.ToTable("ItemClients");
                 });
 
             modelBuilder.Entity("CodeAFuture.Models.SerialNumber", b =>
@@ -129,6 +161,25 @@ namespace CodeAFuture.Migrations
                     b.Navigation("Category");
                 });
 
+            modelBuilder.Entity("CodeAFuture.Models.ItemClient", b =>
+                {
+                    b.HasOne("CodeAFuture.Models.Client", "Client")
+                        .WithMany("ItemClients")
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CodeAFuture.Models.Item", "Item")
+                        .WithMany("ItemClients")
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Client");
+
+                    b.Navigation("Item");
+                });
+
             modelBuilder.Entity("CodeAFuture.Models.SerialNumber", b =>
                 {
                     b.HasOne("CodeAFuture.Models.Item", "item")
@@ -143,8 +194,15 @@ namespace CodeAFuture.Migrations
                     b.Navigation("Items");
                 });
 
+            modelBuilder.Entity("CodeAFuture.Models.Client", b =>
+                {
+                    b.Navigation("ItemClients");
+                });
+
             modelBuilder.Entity("CodeAFuture.Models.Item", b =>
                 {
+                    b.Navigation("ItemClients");
+
                     b.Navigation("SerialNumber");
                 });
 #pragma warning restore 612, 618
